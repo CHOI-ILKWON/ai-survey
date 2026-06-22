@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 활용 현황 설문</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    padding: 30px 16px 60px;
+  }
+  .container { max-width: 700px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    color: white;
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 24px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .header p { font-size: 14px; opacity: 0.85; line-height: 1.7; }
+  .notice {
+    background: #fff8e1;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #78500a;
+    line-height: 1.6;
+  }
+  .section {
+    background: white;
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2d6a9f;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e8f0f8;
+  }
+  .question { margin-bottom: 28px; }
+  .question:last-child { margin-bottom: 0; }
+  .q-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a2a3a;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .q-label .q-num {
+    display: inline-block;
+    background: #2d6a9f;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .q-sub { font-size: 12px; color: #888; font-weight: 400; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .option:hover { border-color: #2d6a9f; background: #f0f7ff; }
+  .option.selected { border-color: #2d6a9f; background: #e8f0fb; }
+  .option input { margin-top: 2px; accent-color: #2d6a9f; flex-shrink: 0; }
+  .option-text { font-size: 14px; color: #2d3748; line-height: 1.5; }
+  textarea {
+    width: 100%;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 90px;
+    color: #2d3748;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: #2d6a9f; }
+  textarea::placeholder { color: #aab; }
+  input[type="text"] {
+    width: 100%;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #2d3748;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { outline: none; border-color: #2d6a9f; }
+  select {
+    width: 100%;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #2d3748;
+    background: white;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+  }
+  select:focus { outline: none; border-color: #2d6a9f; }
+  .hidden { display: none !important; }
+
+  /* AI 도구 카드 (Q4) */
+  .ai-tool-grid { display: flex; flex-direction: column; gap: 10px; }
+  .ai-tool-card {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .ai-tool-card.active { border-color: #2d6a9f; }
+  .ai-tool-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: #fafbfc;
+    user-select: none;
+  }
+  .ai-tool-header:hover { background: #f0f7ff; }
+  .ai-tool-card.active .ai-tool-header { background: #e8f0fb; }
+  .ai-tool-header input[type="checkbox"] { accent-color: #2d6a9f; width: 16px; height: 16px; flex-shrink: 0; }
+  .ai-tool-name { font-size: 14px; font-weight: 600; color: #1a2a3a; }
+  .ai-tool-desc { font-size: 12px; color: #888; margin-left: auto; }
+  .ai-plan-body {
+    padding: 12px 16px 14px;
+    border-top: 1px solid #e8f0f8;
+    background: #f8faff;
+  }
+  .ai-plan-label { font-size: 12px; color: #2d6a9f; font-weight: 700; margin-bottom: 8px; }
+  .ai-plan-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .plan-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1.5px solid #d0e0f0;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #2d3748;
+    cursor: pointer;
+    background: white;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .plan-btn:hover { border-color: #2d6a9f; color: #2d6a9f; }
+  .plan-btn.selected { border-color: #2d6a9f; background: #2d6a9f; color: white; }
+  .plan-btn input { display: none; }
+  .etc-input-wrap { margin-top: 10px; }
+
+  /* Q6 이유 서브 */
+  .sub-question {
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: #f8faff;
+    border: 1.5px solid #d0e0f0;
+    border-radius: 10px;
+  }
+  .sub-q-label { font-size: 13px; font-weight: 600; color: #2d6a9f; margin-bottom: 8px; }
+
+  /* Q11 사례 카드 */
+  .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  @media (max-width: 500px) { .case-grid { grid-template-columns: 1fr; } }
+  .case-card {
+    border: 1.5px solid #d0e0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    display: block;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    background: white;
+  }
+  .case-card:hover { border-color: #2d6a9f; box-shadow: 0 2px 8px rgba(45,106,159,0.15); }
+  .case-card-img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  .case-card-body { padding: 10px 12px; }
+  .case-card-title { font-size: 13px; font-weight: 700; color: #1a2a3a; margin-bottom: 3px; }
+  .case-card-desc { font-size: 11px; color: #666; line-height: 1.5; }
+  .case-card-link { font-size: 11px; color: #2d6a9f; margin-top: 4px; display: block; }
+
+  /* 공용계정 동의 */
+  .agree-box {
+    background: #f0f7ff;
+    border: 1.5px solid #c3d9f5;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #1e3a5f;
+    line-height: 1.7;
+  }
+  .agree-box strong { display: block; font-size: 14px; margin-bottom: 4px; }
+
+  /* 기타 */
+  .name-team-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 480px) { .name-team-row { grid-template-columns: 1fr; } }
+  .error-msg { color: #e53e3e; font-size: 12px; margin-top: 6px; display: none; }
+  .progress-wrap {
+    background: #e2e8f0;
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #2d6a9f, #5ba3d9);
+    border-radius: 100px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+  .submit-wrap { text-align: center; margin-top: 28px; }
+  .submit-btn {
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 56px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .success-screen {
+    text-align: center;
+    padding: 60px 30px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .success-icon { font-size: 56px; margin-bottom: 20px; }
+  .success-screen h2 { font-size: 22px; color: #1e3a5f; margin-bottom: 12px; }
+  .success-screen p { font-size: 14px; color: #666; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="container" id="formContainer">
+  <div class="header">
+    <h1>🤖 AI 활용 현황 설문</h1>
+    <p>이 설문은 우리 회사에서 AI를 어떻게 도입하고 활용할지 결정하기 위한 자료입니다.<br>
+    <strong>솔직한 답변이 가장 중요합니다.</strong> 결과는 검토자만 확인합니다.</p>
+  </div>
+
+  <div class="notice">
+    ⏱ 소요시간 약 5분 &nbsp;·&nbsp; 답변은 <strong>익명으로 처리되지 않으며</strong> 이름과 팀이 함께 저장됩니다.<br>
+    결과는 AI 도입 계획에 활용됩니다.
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <form id="surveyForm">
+
+    <!-- ── 기본 정보 ── -->
+    <div class="section">
+      <div class="section-title">기본 정보</div>
+
+      <div class="question">
+        <div class="q-label">이름과 소속 팀을 입력해주세요.</div>
+        <div class="name-team-row">
+          <div>
+            <input type="text" id="name" placeholder="이름" required>
+            <div class="error-msg" id="nameErr">이름을 입력해주세요.</div>
+          </div>
+          <div>
+            <select id="team" required>
+              <option value="">팀 선택</option>
+              <option value="전기팀">전기팀</option>
+              <option value="기계팀">기계팀</option>
+              <option value="토목·건축팀">토목·건축팀</option>
+            </select>
+            <div class="error-msg" id="teamErr">팀을 선택해주세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q1</span>연차</div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q1" value="1~3년"><span class="option-text">1~3년</span></label>
+          <label class="option"><input type="radio" name="q1" value="4~7년"><span class="option-text">4~7년</span></label>
+          <label class="option"><input type="radio" name="q1" value="8~15년"><span class="option-text">8~15년</span></label>
+          <label class="option"><input type="radio" name="q1" value="16년 이상"><span class="option-text">16년 이상</span></label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q2</span>직급</div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q2" value="사원·주임"><span class="option-text">사원·주임</span></label>
+          <label class="option"><input type="radio" name="q2" value="대리·과장"><span class="option-text">대리·과장</span></label>
+          <label class="option"><input type="radio" name="q2" value="차장·부장"><span class="option-text">차장·부장</span></label>
+          <label class="option"><input type="radio" name="q2" value="임원·팀장"><span class="option-text">임원·팀장</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 현재 AI 사용 현황 ── -->
+    <div class="section">
+      <div class="section-title">현재 AI 사용 현황</div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q3</span>현재 업무에 AI를 사용하고 있나요?</div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q3" value="자주 사용 (주 3회 이상)"><span class="option-text">자주 사용 (주 3회 이상)</span></label>
+          <label class="option"><input type="radio" name="q3" value="가끔 사용 (월 1~2회)"><span class="option-text">가끔 사용 (월 1~2회)</span></label>
+          <label class="option"><input type="radio" name="q3" value="써본 적은 있음"><span class="option-text">써본 적은 있음</span></label>
+          <label class="option"><input type="radio" name="q3" value="사용 안 함"><span class="option-text">사용 안 함</span></label>
+        </div>
+      </div>
+
+      <!-- Q4: AI 도구 카드형 (플랜 항상 표시) -->
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q4</span>사용해본 AI 도구와 플랜 <span class="q-sub">체크 후 사용 중인 플랜을 선택해주세요</span></div>
+        <div class="ai-tool-grid">
+
+          <!-- ChatGPT -->
+          <div class="ai-tool-card" id="card-chatgpt">
+            <div class="ai-tool-header" onclick="toggleCard('chatgpt')">
+              <input type="checkbox" name="q4" value="ChatGPT" id="chk-chatgpt" onclick="event.stopPropagation(); syncCard('chatgpt', this.checked)">
+              <span class="ai-tool-name">ChatGPT</span>
+              <span class="ai-tool-desc">OpenAI</span>
+            </div>
+            <div class="ai-plan-body hidden" id="plan-chatgpt">
+              <div class="ai-plan-label">사용 중인 플랜</div>
+              <div class="ai-plan-opts">
+                <label class="plan-btn"><input type="radio" name="plan_chatgpt" value="무료 (Free)">무료 (Free)</label>
+                <label class="plan-btn"><input type="radio" name="plan_chatgpt" value="Plus ($20/월)">Plus ($20/월)</label>
+                <label class="plan-btn"><input type="radio" name="plan_chatgpt" value="Pro ($200/월)">Pro ($200/월)</label>
+                <label class="plan-btn"><input type="radio" name="plan_chatgpt" value="Team (공용)">Team 공용</label>
+                <label class="plan-btn"><input type="radio" name="plan_chatgpt" value="모름">모름</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Claude -->
+          <div class="ai-tool-card" id="card-claude">
+            <div class="ai-tool-header" onclick="toggleCard('claude')">
+              <input type="checkbox" name="q4" value="Claude" id="chk-claude" onclick="event.stopPropagation(); syncCard('claude', this.checked)">
+              <span class="ai-tool-name">Claude</span>
+              <span class="ai-tool-desc">Anthropic</span>
+            </div>
+            <div class="ai-plan-body hidden" id="plan-claude">
+              <div class="ai-plan-label">사용 중인 플랜</div>
+              <div class="ai-plan-opts">
+                <label class="plan-btn"><input type="radio" name="plan_claude" value="무료 (Free)">무료 (Free)</label>
+                <label class="plan-btn"><input type="radio" name="plan_claude" value="Pro ($20/월)">Pro ($20/월)</label>
+                <label class="plan-btn"><input type="radio" name="plan_claude" value="Max ($100/월)">Max ($100/월)</label>
+                <label class="plan-btn"><input type="radio" name="plan_claude" value="Team (공용)">Team 공용</label>
+                <label class="plan-btn"><input type="radio" name="plan_claude" value="모름">모름</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gemini -->
+          <div class="ai-tool-card" id="card-gemini">
+            <div class="ai-tool-header" onclick="toggleCard('gemini')">
+              <input type="checkbox" name="q4" value="Gemini" id="chk-gemini" onclick="event.stopPropagation(); syncCard('gemini', this.checked)">
+              <span class="ai-tool-name">Gemini</span>
+              <span class="ai-tool-desc">Google</span>
+            </div>
+            <div class="ai-plan-body hidden" id="plan-gemini">
+              <div class="ai-plan-label">사용 중인 플랜</div>
+              <div class="ai-plan-opts">
+                <label class="plan-btn"><input type="radio" name="plan_gemini" value="무료 (Free)">무료 (Free)</label>
+                <label class="plan-btn"><input type="radio" name="plan_gemini" value="Advanced (Google One)">Advanced</label>
+                <label class="plan-btn"><input type="radio" name="plan_gemini" value="모름">모름</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Copilot -->
+          <div class="ai-tool-card" id="card-copilot">
+            <div class="ai-tool-header" onclick="toggleCard('copilot')">
+              <input type="checkbox" name="q4" value="Copilot (MS)" id="chk-copilot" onclick="event.stopPropagation(); syncCard('copilot', this.checked)">
+              <span class="ai-tool-name">Copilot</span>
+              <span class="ai-tool-desc">Microsoft</span>
+            </div>
+            <div class="ai-plan-body hidden" id="plan-copilot">
+              <div class="ai-plan-label">사용 중인 플랜</div>
+              <div class="ai-plan-opts">
+                <label class="plan-btn"><input type="radio" name="plan_copilot" value="무료 (웹)">무료 (웹)</label>
+                <label class="plan-btn"><input type="radio" name="plan_copilot" value="M365 내장">M365 내장</label>
+                <label class="plan-btn"><input type="radio" name="plan_copilot" value="Copilot Pro">Pro</label>
+                <label class="plan-btn"><input type="radio" name="plan_copilot" value="모름">모름</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perplexity -->
+          <div class="ai-tool-card" id="card-perplexity">
+            <div class="ai-tool-header" onclick="toggleCard('perplexity')">
+              <input type="checkbox" name="q4" value="Perplexity" id="chk-perplexity" onclick="event.stopPropagation(); syncCard('perplexity', this.checked)">
+              <span class="ai-tool-name">Perplexity</span>
+              <span class="ai-tool-desc">AI 검색</span>
+            </div>
+            <div class="ai-plan-body hidden" id="plan-perplexity">
+              <div class="ai-plan-label">사용 중인 플랜</div>
+              <div class="ai-plan-opts">
+                <label class="plan-btn"><input type="radio" name="plan_perplexity" value="무료 (Free)">무료 (Free)</label>
+                <label class="plan-btn"><input type="radio" name="plan_perplexity" value="Pro ($20/월)">Pro ($20/월)</label>
+                <label class="plan-btn"><input type="radio" name="plan_perplexity" value="모름">모름</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 기타 -->
+          <div class="ai-tool-card" id="card-etc">
+            <div class="ai-tool-header" onclick="toggleCard('etc')">
+              <input type="checkbox" name="q4" value="기타" id="chk-etc" onclick="event.stopPropagation(); syncCard('etc', this.checked)">
+              <span class="ai-tool-name">기타</span>
+              <span class="ai-tool-desc">직접 입력</span>
+            </div>
+            <div class="ai-plan-body hidden" id="plan-etc">
+              <input type="text" id="q4etc" placeholder="사용 중인 AI 이름과 플랜을 입력해주세요 (예: Grok, 무료)">
+            </div>
+          </div>
+
+          <!-- 없음 -->
+          <div class="ai-tool-card" id="card-none">
+            <div class="ai-tool-header" onclick="toggleCard('none')">
+              <input type="checkbox" name="q4" value="없음" id="chk-none" onclick="event.stopPropagation(); syncCard('none', this.checked)">
+              <span class="ai-tool-name">사용해본 것 없음</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q5</span>주로 어떤 업무에 AI를 쓰나요? <span class="q-sub">복수 선택 가능 · 경험 없으면 건너뛰세요</span></div>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="q5" value="보고서·문서 작성"><span class="option-text">보고서·문서 작성</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="규정·법규·기준 검색"><span class="option-text">규정·법규·기준 검색</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="계산 검증 또는 수식 정리"><span class="option-text">계산 검증 또는 수식 정리</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="이메일·공문 작성"><span class="option-text">이메일·공문 작성</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="엑셀 수식·자동화"><span class="option-text">엑셀 수식·자동화</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="도면·설계 관련 질의"><span class="option-text">도면·설계 관련 질의</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="번역"><span class="option-text">번역</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="웹앱·툴 제작 또는 자동화 개발" id="chk-q5webapp"><span class="option-text">웹앱·툴 제작 또는 자동화 개발</span></label>
+          <label class="option"><input type="checkbox" name="q5" value="기타" id="chk-q5etc"><span class="option-text">기타 (직접 입력)</span></label>
+        </div>
+        <div class="hidden" id="q5etcWrap" style="margin-top:10px;">
+          <input type="text" id="q5etc" placeholder="어떤 업무에 쓰는지 입력해주세요">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 업무 페인포인트 ── -->
+    <div class="section">
+      <div class="section-title">업무 페인포인트</div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q6</span>가장 시간이 많이 걸리는 업무 유형은? <span class="q-sub">1순위 선택</span></div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q6" value="자료 조사 및 정리"><span class="option-text">자료 조사 및 정리</span></label>
+          <label class="option"><input type="radio" name="q6" value="문서·보고서 작성"><span class="option-text">문서·보고서 작성</span></label>
+          <label class="option"><input type="radio" name="q6" value="계산서·수량 산출"><span class="option-text">계산서·수량 산출</span></label>
+          <label class="option"><input type="radio" name="q6" value="도면 검토 및 수정"><span class="option-text">도면 검토 및 수정</span></label>
+          <label class="option"><input type="radio" name="q6" value="회의록·회의 준비"><span class="option-text">회의록·회의 준비</span></label>
+          <label class="option"><input type="radio" name="q6" value="외부 문의·소통 (공문, 이메일)"><span class="option-text">외부 문의·소통 (공문, 이메일)</span></label>
+        </div>
+        <div class="sub-question" id="q6reason" style="display:none;">
+          <div class="sub-q-label">👉 왜 시간이 걸리나요? (간단히)</div>
+          <textarea id="q6reasonText" rows="2" style="min-height:60px;" placeholder="예: 규정이 자주 바뀌어서 매번 찾아봐야 함 / 양식이 정해져 있지 않아서 매번 새로 만들어야 함 등"></textarea>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q7</span>하루 업무 중 "이건 AI가 해줬으면" 하는 순간을 솔직하게 써주세요.</div>
+        <textarea id="q7" placeholder="예: 매번 비슷한 공문 양식을 새로 작성하는 게 너무 번거롭다 / 규정집을 뒤지는 데 시간이 너무 걸린다 등"></textarea>
+      </div>
+    </div>
+
+    <!-- ── AI 활용 깊이 ── -->
+    <div class="section">
+      <div class="section-title">AI 활용 방식 (솔직하게)</div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q8</span>AI에게 주로 어떤 방식으로 요청하나요? <span class="q-sub">1순위 선택</span></div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q8" value="단순 요청형"><span class="option-text">"~해줘" 식으로 바로 요청 (검색, 수정, 번역 등)</span></label>
+          <label class="option"><input type="radio" name="q8" value="문서 전문형"><span class="option-text">보고서·문서를 처음부터 끝까지 같이 만들기</span></label>
+          <label class="option"><input type="radio" name="q8" value="자동화·빌더형"><span class="option-text">반복 작업을 자동화하거나 툴·앱을 만드는 데 활용</span></label>
+          <label class="option"><input type="radio" name="q8" value="아직 잘 모름"><span class="option-text">아직 잘 모름</span></label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q9</span>AI로 툴·앱을 만들거나 자동화한 적이 있나요?</div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q9" value="있다" onclick="document.getElementById('q9DetailWrap').classList.remove('hidden')"><span class="option-text">있다</span></label>
+          <label class="option"><input type="radio" name="q9" value="없지만 시도해본 적 있다" onclick="document.getElementById('q9DetailWrap').classList.add('hidden')"><span class="option-text">없지만 개인적으로 시도해본 적 있다</span></label>
+          <label class="option"><input type="radio" name="q9" value="없다" onclick="document.getElementById('q9DetailWrap').classList.add('hidden')"><span class="option-text">없다</span></label>
+        </div>
+      </div>
+
+      <div class="question hidden" id="q9DetailWrap">
+        <div class="q-label"><span class="q-num">Q9-1</span>어떤 종류를 만들었나요? <span class="q-sub">복수 선택 가능</span></div>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="q9type" value="엑셀 자동화 (매크로·수식)"><span class="option-text">엑셀 자동화 (매크로·수식)</span></label>
+          <label class="option"><input type="checkbox" name="q9type" value="자동 보고서·문서 양식"><span class="option-text">자동 보고서·문서 양식</span></label>
+          <label class="option"><input type="checkbox" name="q9type" value="계산 자동화 툴 (웹앱)"><span class="option-text">계산 자동화 툴 (웹앱)</span></label>
+          <label class="option"><input type="checkbox" name="q9type" value="데이터 정리·분석 자동화"><span class="option-text">데이터 정리·분석 자동화</span></label>
+          <label class="option"><input type="checkbox" name="q9type" value="업무용 웹페이지·앱"><span class="option-text">업무용 웹페이지·앱</span></label>
+          <label class="option"><input type="checkbox" name="q9type" value="기타"><span class="option-text">기타</span></label>
+        </div>
+
+        <div class="q-label" style="margin-top:16px; font-size:14px;">간단한 설명</div>
+        <textarea id="q9detail" placeholder="어떤 문제를 해결하기 위해 만들었는지, 어떻게 동작하는지 자유롭게 써주세요."></textarea>
+
+        <div class="q-label" style="margin-top:14px; font-size:14px;">공유할 수 있다면 링크를 남겨주세요 <span class="q-sub">선택 사항</span></div>
+        <input type="text" id="q9link" placeholder="예: https://... / 구글 드라이브 링크 / GitHub 링크 등 (없으면 비워두세요)">
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q10</span>업무 외 시간에도 AI를 사용하나요?</div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q10" value="개인 프로젝트에도 자주 씀"><span class="option-text">개인 프로젝트에도 자주 씀</span></label>
+          <label class="option"><input type="radio" name="q10" value="가끔 호기심에 씀"><span class="option-text">가끔 호기심에 씀</span></label>
+          <label class="option"><input type="radio" name="q10" value="업무 외엔 안 씀"><span class="option-text">업무 외엔 안 씀</span></label>
+        </div>
+      </div>
+
+      <!-- Q11: 실제 사례 카드 -->
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q11</span>아래는 사내에서 AI로 직접 만든 실제 사례입니다. 둘러보고 솔직하게 답해주세요.</div>
+        <div class="case-grid">
+          <a class="case-card" href="https://choi-ilkwon.github.io/hvac-calc/" target="_blank">
+            <div class="case-card-img">🌡️</div>
+            <div class="case-card-body">
+              <div class="case-card-title">공조 냉난방 부하 계산기</div>
+              <div class="case-card-desc">냉난방 부하를 자동 계산하는 웹 도구</div>
+              <span class="case-card-link">↗ 직접 열어보기</span>
+            </div>
+          </a>
+          <a class="case-card" href="https://choi-ilkwon.github.io/valve-calc/" target="_blank">
+            <div class="case-card-img">🔧</div>
+            <div class="case-card-body">
+              <div class="case-card-title">밸브 선정 계산기</div>
+              <div class="case-card-desc">조건 입력 시 밸브 사이즈 자동 산출</div>
+              <span class="case-card-link">↗ 직접 열어보기</span>
+            </div>
+          </a>
+          <a class="case-card" href="https://choi-ilkwon.github.io/fire-suppression-calc/" target="_blank">
+            <div class="case-card-img">🚒</div>
+            <div class="case-card-body">
+              <div class="case-card-title">소화설비 계산기</div>
+              <div class="case-card-desc">소화 시스템 유량·압력 자동 계산</div>
+              <span class="case-card-link">↗ 직접 열어보기</span>
+            </div>
+          </a>
+          <a class="case-card" href="https://choi-ilkwon.github.io/hvac-specification/hvac_spec_app.html" target="_blank">
+            <div class="case-card-img">📋</div>
+            <div class="case-card-body">
+              <div class="case-card-title">HVAC 시방서 작성 앱</div>
+              <div class="case-card-desc">설비 시방서를 자동으로 생성하는 앱</div>
+              <span class="case-card-link">↗ 직접 열어보기</span>
+            </div>
+          </a>
+        </div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q11" value="직접 툴·앱을 만들거나 자동화까지 하고 싶다"><span class="option-text">직접 툴·앱을 만들거나 자동화까지 하고 싶다</span></label>
+          <label class="option"><input type="radio" name="q11" value="전문 보고서·문서 작성 등 깊게 활용하고 싶다"><span class="option-text">전문 보고서·문서 작성 등 깊게 활용하고 싶다</span></label>
+          <label class="option"><input type="radio" name="q11" value="검색·번역·수정 등 단순하게 쓰는 것으로 충분하다"><span class="option-text">검색·번역·수정 등 단순하게 쓰는 것으로 충분하다</span></label>
+          <label class="option"><input type="radio" name="q11" value="AI 활용에 관심 없다"><span class="option-text">AI 활용에 관심 없다</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 도입 방식 선호도 ── -->
+    <div class="section">
+      <div class="section-title">도입 방식 선호도</div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q12</span>AI 도구를 어떤 형태로 쓰고 싶나요?</div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q12" value="웹에서 바로 질문하고 답 받는 방식"><span class="option-text">웹에서 바로 질문하고 답 받는 방식 (ChatGPT처럼)</span></label>
+          <label class="option"><input type="radio" name="q12" value="Word·Excel 안에 AI 기능 내장"><span class="option-text">Word·Excel 안에 AI 기능이 내장된 방식</span></label>
+          <label class="option"><input type="radio" name="q12" value="회사 자료를 학습한 전용 AI"><span class="option-text">우리 회사 자료를 학습한 전용 AI</span></label>
+          <label class="option"><input type="radio" name="q12" value="어떤 형태든 상관없음"><span class="option-text">어떤 형태든 상관없음 / 잘 모르겠음</span></label>
+        </div>
+      </div>
+
+      <!-- 공용 계정 동의 -->
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q13</span>공용 계정 사용 방식에 대해 어떻게 생각하시나요?</div>
+        <div class="agree-box">
+          <strong>📌 공용 계정 사용 방식이란?</strong>
+          1인 1계정이 아닌, 팀 또는 그룹 단위로 하나의 계정을 공유하는 방식입니다.<br>
+          대화 내역이 서로에게 보일 수 있으며, 동시 접속 시 대기가 생길 수 있습니다.<br><br>
+          <strong style="color:#c0392b;">⚠ 개인 계정을 선택한 경우 공용 계정 배정에서 제외되며, 별도 개인 계정 운영 여부는 추후 검토됩니다.</strong>
+        </div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q13" value="공용 계정 사용 괜찮다"><span class="option-text">공용 계정으로 사용해도 괜찮다</span></label>
+          <label class="option"><input type="radio" name="q13" value="개인 계정으로 쓰겠다"><span class="option-text">개인 계정으로 쓰겠다 — 공용 계정은 사용하지 않겠다</span></label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q14</span>AI 사용 시 가장 걱정되는 점은? <span class="q-sub">1순위 선택</span></div>
+        <div class="options">
+          <label class="option"><input type="radio" name="q14" value="정보 유출·보안"><span class="option-text">정보 유출·보안</span></label>
+          <label class="option"><input type="radio" name="q14" value="AI 오답으로 인한 실수"><span class="option-text">AI 오답을 믿었다가 실수</span></label>
+          <label class="option"><input type="radio" name="q14" value="사용법이 어려울 것 같음"><span class="option-text">사용법이 어려울 것 같음</span></label>
+          <label class="option"><input type="radio" name="q14" value="딱히 없음"><span class="option-text">딱히 없음</span></label>
+          <label class="option"><input type="radio" name="q14" value="AI를 신뢰하지 않음"><span class="option-text">AI 자체를 신뢰하지 않음</span></label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-label"><span class="q-num">Q15</span>회사에서 AI를 도입한다면, 본인 업무에서 가장 먼저 적용했으면 하는 것은?</div>
+        <textarea id="q15" placeholder="솔직하게 자유롭게 써주세요. 없으면 '없음'이라고 적어도 됩니다."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="submit-btn" id="submitBtn">설문 제출하기</button>
+    </div>
+  </form>
+</div>
+
+<div class="container hidden" id="successScreen">
+  <div class="success-screen">
+    <div class="success-icon">✅</div>
+    <h2>설문이 제출되었습니다</h2>
+    <p>소중한 답변 감사합니다.<br>결과는 AI 도입 계획 수립에 활용됩니다.</p>
+  </div>
+</div>
+
+<script>
+  // AI 도구 카드 토글
+  function toggleCard(tool) {
+    const chk = document.getElementById('chk-' + tool);
+    chk.checked = !chk.checked;
+    syncCard(tool, chk.checked);
+  }
+  function syncCard(tool, checked) {
+    const card = document.getElementById('card-' + tool);
+    const plan = document.getElementById('plan-' + tool);
+    card.classList.toggle('active', checked);
+    if (plan) plan.classList.toggle('hidden', !checked);
+    updateProgress();
+  }
+
+  // 플랜 버튼 선택 스타일
+  document.querySelectorAll('.plan-btn').forEach(label => {
+    label.addEventListener('click', () => {
+      const name = label.querySelector('input').name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(i => {
+        i.closest('.plan-btn').classList.remove('selected');
+      });
+      label.classList.add('selected');
+    });
+  });
+
+  // Q5 기타 입력
+  document.getElementById('chk-q5etc').addEventListener('change', function() {
+    document.getElementById('q5etcWrap').classList.toggle('hidden', !this.checked);
+  });
+
+  // Q6 이유 표시
+  document.querySelectorAll('input[name="q6"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('q6reason').style.display = 'block';
+    });
+  });
+
+  // 일반 옵션 선택 스타일
+  document.querySelectorAll('.option').forEach(label => {
+    const input = label.querySelector('input');
+    if (!input) return;
+    input.addEventListener('change', () => {
+      if (input.type === 'radio') {
+        document.querySelectorAll(`input[name="${input.name}"]`).forEach(r => {
+          r.closest('.option').classList.remove('selected');
+        });
+      }
+      if (input.checked) label.classList.add('selected');
+      else label.classList.remove('selected');
+      updateProgress();
+    });
+  });
+
+  // 진행률
+  function updateProgress() {
+    const required = ['q1','q2','q3','q6','q8','q9','q11','q12','q13','q14'];
+    let filled = 0;
+    required.forEach(name => {
+      if (document.querySelector(`input[name="${name}"]:checked`)) filled++;
+    });
+    if (document.getElementById('name').value.trim()) filled++;
+    if (document.getElementById('team').value) filled++;
+    const pct = Math.round((filled / (required.length + 2)) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+  document.getElementById('name').addEventListener('input', updateProgress);
+  document.getElementById('team').addEventListener('change', updateProgress);
+
+  function getMultiValue(name) {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(i => i.value).join(', ') || '미선택';
+  }
+  function getSingleValue(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '미선택';
+  }
+
+  document.getElementById('surveyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const team = document.getElementById('team').value;
+    let valid = true;
+    if (!name) { document.getElementById('nameErr').style.display = 'block'; valid = false; }
+    else document.getElementById('nameErr').style.display = 'none';
+    if (!team) { document.getElementById('teamErr').style.display = 'block'; valid = false; }
+    else document.getElementById('teamErr').style.display = 'none';
+    if (!valid) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '제출 중...';
+
+    const etcChecked = document.getElementById('chk-etc').checked;
+    const q5etcChecked = document.getElementById('chk-q5etc').checked;
+
+    const data = {
+      이름: name,
+      팀: team,
+      연차: getSingleValue('q1'),
+      직급: getSingleValue('q2'),
+      AI사용빈도: getSingleValue('q3'),
+      사용AI도구: getMultiValue('q4') + (etcChecked ? ' / 기타: ' + (document.getElementById('q4etc').value.trim() || '') : ''),
+      ChatGPT플랜: getSingleValue('plan_chatgpt') || '-',
+      Claude플랜: getSingleValue('plan_claude') || '-',
+      Gemini플랜: getSingleValue('plan_gemini') || '-',
+      Copilot플랜: getSingleValue('plan_copilot') || '-',
+      Perplexity플랜: getSingleValue('plan_perplexity') || '-',
+      활용업무: getMultiValue('q5') + (q5etcChecked ? ' / 기타: ' + (document.getElementById('q5etc').value.trim() || '') : ''),
+      시간많은업무: getSingleValue('q6'),
+      시간걸리는이유: document.getElementById('q6reasonText').value.trim() || '-',
+      AI필요순간: document.getElementById('q7').value.trim() || '미작성',
+      요청방식: getSingleValue('q8'),
+      툴앱제작경험: getSingleValue('q9'),
+      만든종류: getMultiValue('q9type'),
+      만든내용: document.getElementById('q9detail').value.trim() || '-',
+      만든링크: document.getElementById('q9link').value.trim() || '-',
+      업무외사용: getSingleValue('q10'),
+      사례반응: getSingleValue('q11'),
+      선호형태: getSingleValue('q12'),
+      공용계정동의: getSingleValue('q13'),
+      걱정되는점: getSingleValue('q14'),
+      첫적용희망: document.getElementById('q15').value.trim() || '미작성',
+    };
+
+    // ✅ 여기에 Google Apps Script 배포 URL을 붙여넣으세요
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzU8wQpPSZQIIcvs14dn5bGPUToYx-7uKRHW_EBdnfkDvt9puZLYouzZYbkM2lySNx8/exec';
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      document.getElementById('formContainer').classList.add('hidden');
+      document.getElementById('successScreen').classList.remove('hidden');
+    } catch (err) {
+      alert('제출 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      btn.disabled = false;
+      btn.textContent = '설문 제출하기';
+    }
+  });
+</script>
+</body>
+</html>
